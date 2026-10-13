@@ -1,7 +1,7 @@
 from stoat.ext import commands
 import stoat
 import shared.fun as fun
-from shared.modules.ui import embed, hexcolor
+from shared.modules.ui import embeding, hexcolor
 
 class Fun(commands.Gear, name="🤣 Fun"):
     def __init__(self, bot):
@@ -24,7 +24,7 @@ class Fun(commands.Gear, name="🤣 Fun"):
     #! This is will need to be moved to dedicated Gear
     @commands.command(name="embed")
     async def embed(self, ctx):
-         await ctx.send(embeds=[embed(
+         await ctx.send(embeds=[embeding(
               os="Stoat",
               title="🏦 Bank Statement",
               color=hexcolor(0x00ff88),

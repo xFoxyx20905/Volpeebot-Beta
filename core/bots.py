@@ -35,7 +35,6 @@ class DiscordBot(discord_commands.Bot):
 class StoatBot(stoat_commands.Bot):
     async def setup_hook(self):
         for root, dirs, f in sorted(os.walk(GEARS_DIR)):
-            print(root)
             for name in f:
                 if name.endswith(".py") and not name.startswith("__"):
                     ext = f"{os.path.relpath(root, ROOT_DIR).replace(os.sep,".")}.{name[:-3]}"

@@ -9,12 +9,13 @@ def hexcolor(c):
         return f"#{c:06x}"
     return str(c)
 
-def embed(os=None, title=None, description="", color=None, fields=None):
+def embeding(os=None, title=None, description="", color=None, fields=None):
     """fields: list of (name, value) tuples, rendered as bold markdown lines."""
-    body = description or ""
+    body = description or None
     if fields:
         lines = [f"**{name}:** \n{value}" for name, value in fields]
         body = (body + "\n\n" if body else "") + "\n".join(lines)
+
     if os == "Stoat":
         return SendableEmbed(title=title, description=body, color=hexcolor(color))
     elif os == "Discord":
