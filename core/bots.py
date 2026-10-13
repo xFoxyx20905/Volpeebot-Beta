@@ -17,14 +17,15 @@ GEARS_DIR = os.path.join(ROOT_DIR, "Gears")
 
 class DiscordBot(discord_commands.Bot):
     async def setup_hook(self):
-        for f in sorted(os.listdir(COGS_DIR)):
-            if f.endswith(".py") and not f.startswith("__"):
-                ext = f"Cogs.{f[:-3]}"
-                try:
-                    await self.load_extension(ext)
-                    print(f"(Discord) - {f[:-3]} ✅")
-                except Exception as e:
-                    print(f"(Discord) - {f[:-3]} ❌ ({e})")
+        for root, dirs, f in sorted(os.walk(COGS_DIR)):
+            for name in f:
+                if name.endswith(".py") and not name.startswith("__"):
+                    ext = f"{os.path.relpath(root, ROOT_DIR).replace(os.sep,".")}.{name[:-3]}"
+                    try:
+                        await self.load_extension(ext)
+                        print(f"(Discord) - {name[:-3]} ✅")
+                    except Exception as e:
+                        print(f"(Discord) - {name[:-3]} ❌ ({e})")
         return await super().setup_hook()
 
     async def on_ready(self):
@@ -33,14 +34,15 @@ class DiscordBot(discord_commands.Bot):
 
 class StoatBot(stoat_commands.Bot):
     async def setup_hook(self):
-        for f in sorted(os.listdir(GEARS_DIR)):
-            if f.endswith(".py") and not f.startswith("__"):
-                ext = f"Gears.{f[:-3]}"
-                try:
-                    await self.load_extension(ext)
-                    print(f"(Stoat) - {f[:-3]} ✅")
-                except Exception as e:
-                    print(f"(Stoat) - {f[:-3]} ❌ ({e})")
+        for root, dirs, f in sorted(os.walk(GEARS_DIR)):
+            for name in f:
+                if name.endswith(".py") and not name.startswith("__"):
+                    ext = f"{os.path.relpath(root, ROOT_DIR).replace(os.sep,".")}.{name[:-3]}"
+                    try:
+                        await self.load_extension(ext)
+                        print(f"(Stoat) - {name[:-3]} ✅")
+                    except Exception as e:
+                        print(f"(Stoat) - {name[:-3]} ❌ ({e})")
         return await super().setup_hook()
 
     async def on_ready(self, event: stoat.ReadyEvent):

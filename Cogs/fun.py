@@ -2,9 +2,9 @@ from discord.ext import commands
 import discord
 import shared.fun as fun
 
-from modules.ui import embed
+from shared.modules.ui import embeding
 
-class Fun(commands.Cog):
+class Fun(commands.Cog, name="🤣 Fun"):
     def __init__(self, bot):
         super().__init__()
         self.bot = bot
@@ -25,11 +25,11 @@ class Fun(commands.Cog):
     #! This is will need to be moved to dedicated Gear
     @commands.command(name="embed")
     async def embed(self, ctx):
-         await ctx.send(embeds=[embed(
+         await ctx.send(embeds=[embeding(
               os="Discord",
-              title="Bank Statement",
+              title="🏦 Bank Statement",
               color=discord.Colour.green(),
-              fields=[("Wallet", "12,500 Pesos"), ("Bank", "48,000 Pesos")],
+              fields=[("Wallet", "12,500 Pesos"), ('🏦 Bank', "48,000 Pesos")],
          )])
 
 async def setup(bot):
