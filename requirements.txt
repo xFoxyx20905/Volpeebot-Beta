@@ -1,0 +1,4 @@
+discord.py[voice]==2.7.1
+stoat.py==1.2.1
+python-dotenv==1.2.4
+colorama==0.4.6
