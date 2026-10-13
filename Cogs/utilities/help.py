@@ -4,8 +4,7 @@ from discord.ext import commands
 from discord.errors import Forbidden
 from typing import Optional
 
-from shared.modules.ui import embed as sharedEmbed
-from shared.modules.ui import hexcolor
+from shared.modules.ui import hexcolor, embeding
 
 class HelpSelect(discord.ui.Select):
     def __init__(self, help_command, categoryMap, page):
@@ -65,7 +64,7 @@ class Help(commands.Cog, name="🔎 Help"):
         if commandName:
             command = self.bot.get_command(commandName.lower())
             if command:
-                embed = sharedEmbed(
+                embed = embeding(
                     os=self.os,
                     title = f"Help for: {command.name}",
                     description = command.help or "No description available",
@@ -79,7 +78,7 @@ class Help(commands.Cog, name="🔎 Help"):
         
         self.pages = []
         categoryMap = self.makeMap()
-        self.pages.append(sharedEmbed(
+        self.pages.append(embeding(
             os=self.os, 
             title="Command Categories", 
             description="Select a category to view its commands", 
@@ -88,7 +87,7 @@ class Help(commands.Cog, name="🔎 Help"):
             ))
 
         for category, commands in categoryMap.items():
-            embed = sharedEmbed(
+            embed = embeding(
                 os=self.os,
                 title = f"{category or 'Uncategorized'} Commands",
                 color = self.color,
