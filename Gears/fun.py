@@ -62,8 +62,5 @@ class Duel(commands.Gear, name="⚔️ Duel"):
             await p["msg"].channel.send("🐔 Declined")
 
 async def setup(bot):
-    await bot.add_gear(Duel(bot))
-
-async def setup(bot):
     await bot.add_gear(Fun(bot))
     await bot.add_gear(Duel(bot))

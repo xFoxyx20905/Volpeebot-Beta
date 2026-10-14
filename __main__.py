@@ -2,6 +2,7 @@ import os
 import asyncio
 import logging
 
+import stoat
 import discord
 from dotenv import load_dotenv
 
