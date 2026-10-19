@@ -1,0 +1,1 @@
+# Leaving this empty as there is currently no need for discord-auto role or discord react-roles due to already existing features
