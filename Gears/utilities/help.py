@@ -61,8 +61,8 @@ class Help(commands.Gear, name="🔎 Help"):
         return self.pages[page]
     
     @commands.command(name='help', help='Help List for all commands', usage="!volp help (command name)")
-    async def help(self, ctx): # commandName: str
-        """if commandName:
+    async def help(self, ctx, commandName: str = None):
+        if commandName:
             command = self.bot.get_command(commandName.lower())
             if command: 
                 embed = embeding(
@@ -72,10 +72,10 @@ class Help(commands.Gear, name="🔎 Help"):
                     color = self.color,
                     fields=[("Usage", f"`{command.usage}`" if command.usage else "No usage information available")]
                 )
-                await ctx.send(embeds=[embed])
+                await ctx.channel.send(embeds=[embed])
             else:
-                await ctx.send(f'No command found with the name "{commandName}"')
-            return"""
+                await ctx.channel.send(f'No command found with the name "{commandName}"')
+            return
         
         self.pages = []
         categoryMap = self.makeMap()
