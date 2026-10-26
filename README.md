@@ -8,7 +8,7 @@ Feature List:<br/>
 
 | Feature            | Stoat                | Discord | Notes                                            |
 |--------------------|----------------------|---------|--------------------------------------------------|
-| Help Menu          | ☑️ (mostly finished) | ✅      | Stoat's api is limited in ui navigational things but the feel between the two will be similar |
+| Help Menu          | ✅                   | ✅      | Stoat's api is limited in ui navigational things but the feel between the two will be similar |
 | Voice Chat manager | ❌                   | ✅      | For now this remains a feature only available to discord due to API limitations on stoat's side |
 | React Roles        | ✅                   | ⭕      | Discord offers built in methods that makes this feature feel unnesscary, unless there is a demand then ill happily add it |
 | Auto Roles         | ✅                   | ⭕      | Discord offers built in methods that makes this feature feel unnesscary, unless there is a demand then ill happily add it |

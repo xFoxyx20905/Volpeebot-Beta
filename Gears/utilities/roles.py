@@ -1,15 +1,24 @@
 import stoat
 from stoat.ext import commands
 
-from typing import Optional
+import json
+import shared.utilities.jsondata as data
 
-class ReactRoles(commands.Gear, name="⚜️ Reaction Roles"):
+class Roles(commands.Gear, name="⚜️ Role operations"):
     def __init__(self, bot):
         super().__init__()
         self.bot = bot
+        self.autoroles = [] # List of all auto roles
         self.setup_messages = {} # setup message id
         self.role_messages = {} # message_id
         self.rolesList = [] # dictionaries with all server roles
+
+        try:
+            self.data = data._load_json("role_messages.json")
+            self.autoroles = self.data["Stoat"]["Autoroles"]
+            self.role_messages = self.data["Stoat"]["Reactroles"]
+        except Exception as e:
+            pass
 
     # Helper Functions
     async def _handle_setup_reaction(self, event):
@@ -22,7 +31,7 @@ class ReactRoles(commands.Gear, name="⚜️ Reaction Roles"):
 
         progress = self.setup_messages[str(event.message_id)]
         for role in self.rolesList:
-            if str(event.emoji) == "⏭️":
+            if str(event.emoji) == "⏭️": # skip that role and move to next one
                 progress["pending_roles"].remove(role)
                 await progress["msg"].unreact(emoji=event.emoji, user=event.user_id)
 
@@ -51,6 +60,8 @@ class ReactRoles(commands.Gear, name="⚜️ Reaction Roles"):
                 break
 
         if finishSetup:
+            loadedData = self.data.get("Stoat")
+
             msg = ""
             for role in progress["collected"]:
                 concatString = f"{role} - Grants you access to Role: **{progress["collected"][role][1]}** and it's Chats\n"
@@ -63,7 +74,9 @@ class ReactRoles(commands.Gear, name="⚜️ Reaction Roles"):
                     restrict_reactions=True, # only these emoji can be added
                 )
             )
-            self.role_messages[rolemsg.id] = {"msg": rolemsg, "roles": progress["collected"]}
+            self.role_messages["Reactroles"][rolemsg.id] = {"msg": {"channel_id": rolemsg.channel_id, "message_id": rolemsg.id}, "roles": progress["collected"]}
+
+            data._dump_json("role_messages.json", self.data)
             
             await progress["msg"].delete()
             self.setup_messages.pop(event.message_id, None)
@@ -86,10 +99,10 @@ class ReactRoles(commands.Gear, name="⚜️ Reaction Roles"):
                 roleList.append(str(role))
                 await memberInfo.edit(roles=roleList)
                 break
-            elif str(event.emoji) != next(iter(react)):
+            elif str(event.emoji) != next(iter(react)): # Why is this???
                 pass
             else:
-                await p["msg"].channel.send("Something went wrong, please reach out to the mod team D:")
+                await channelObj.send("Something went wrong, please reach out to the mod team D:")
             
     @commands.command(name="react-roles", help="Create a Message for handing out Roles via reacts", usage="!volp react-roles message")
     async def reactroles(self, ctx):
@@ -126,26 +139,21 @@ class ReactRoles(commands.Gear, name="⚜️ Reaction Roles"):
         roles = self.role_messages[str(event.message_id)]["roles"]
         roleList = memberInfo.role_ids
         for react in roles: 
-            print(react)
             if str(event.emoji) in react:
                 role = roles[react][0]
-                print(role)
-                roleList.append(str(role))
+                roleList.remove(str(role))
                 await memberInfo.edit(roles=roleList)
                 break
             elif str(event.emoji) != next(iter(react)):
                 pass
             else:
-                await p["msg"].channel.send("Something went wrong, please reach out to the mod team D:")
+                await channelObj.send("Something went wrong, please reach out to the mod team D:")
 
-class AutoRoles(commands.Gear, name="⚜️ Auto Roles"):
-    def __init__(self, bot):
-        super().__init__()
-        self.bot = bot
-        self.autoroles = [] # List of all auto roles
-
-    @commands.command(name="autorole", help="setup roles that should be automatically assigned on join", usage="!volp autorole-setup [add/list/remove] [role_id]")
+    @commands.command(name="autorole", help="setup roles that should be automatically assigned on join", usage="!volp autorole [add/list/remove] [role_id]")
     async def autorole(self, ctx, action, roleID: str = None):
+
+        loadedData = self.data.get("Stoat")
+
         rolesList = []
         nameList = ""
 
@@ -153,11 +161,13 @@ class AutoRoles(commands.Gear, name="⚜️ Auto Roles"):
             rolesList.append(ctx.server.roles[f"{role}"])
 
         if action == "add":
-            self.autoroles.append(roleID)
-            print(self.autoroles)
+            sanitizedRole = roleID.strip("<").strip("%").strip(">")
+            self.autoroles.append(sanitizedRole)
+            
+            loadedData["Autoroles"] = self.autoroles
+            data._dump_json("role_messages.json", self.data)
         elif action == "list":
             for role in rolesList:
-                print(role)
                 if role.id in self.autoroles:
 
                     nameList += "\n" + f"**{role.name}**"
@@ -166,7 +176,11 @@ class AutoRoles(commands.Gear, name="⚜️ Auto Roles"):
                 f"Current List of Auto Roles:\n{nameList}"
             )
         elif action == "remove":
-            self.autoroles.pop(roleID)
+            sanitizedRole = roleID.strip("<").strip("%").strip(">")
+            self.autoroles.remove(sanitizedRole)
+
+            loadedData["Autoroles"] = self.autoroles
+            data._dump_json("role_messages.json", self.data)
         else:
             return
 
@@ -177,5 +191,4 @@ class AutoRoles(commands.Gear, name="⚜️ Auto Roles"):
         await member.edit(roles=self.autoroles)
 
 async def setup(bot):
-    await bot.add_gear(ReactRoles(bot))
-    await bot.add_gear(AutoRoles(bot))
+    await bot.add_gear(Roles(bot))

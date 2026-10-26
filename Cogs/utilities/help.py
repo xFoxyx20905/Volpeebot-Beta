@@ -2,12 +2,55 @@ import discord
 
 from discord.ext import commands
 from discord.errors import Forbidden
+
 from typing import Optional
+import re
 
 from shared.modules.ui import hexcolor, embeding
+import shared.utilities.jsondata as data
 
-class HelpSelect(discord.ui.Select):
-    def __init__(self, help_command, categoryMap, page):
+global categoryMap
+global pages
+
+categoryMap = {}
+pages = []
+
+def _generate_pages(os, color, categoryMap):
+    global pages
+    pages = []
+    pages.append(embeding(
+        os=os, 
+        title="Command Categories", 
+        description="Select a category to view its commands", 
+        color=color,
+        fields=[(key, f"Amount of Commands => {len(val)}") for key, val in categoryMap.items()]
+        ))
+    for category, commands in categoryMap.items():
+        embed = embeding(
+            os=os,
+            title = f"{category or 'Uncategorized'} Commands",
+            color = color,
+            fields= [(cmd.name, cmd.help) for cmd in commands]
+        )
+        pages.append(embed)
+    return pages
+
+def _get_pageEmbed(page: int):
+    return pages[page]
+
+def _makeMap(bot):
+    global categoryMap
+    categoryMap = {}
+    for command in bot.commands:
+        if command.cog_name not in categoryMap:
+            categoryMap[command.cog_name] = []
+        categoryMap[command.cog_name].append(command)
+    sortedMap = dict(sorted(categoryMap.items()))
+    categoryMap = {key: sorted(value, key=lambda cmd: cmd.name.lower()) for key, value in sortedMap.items()} 
+    return categoryMap
+
+class HelpSelect(discord.ui.DynamicItem[discord.ui.Select], template=r'persistent_help'):
+    def __init__(self) -> None:
         options = []
         for index, (category, commands) in enumerate(categoryMap.items()):
             options.append(discord.SelectOption(
@@ -16,26 +59,32 @@ class HelpSelect(discord.ui.Select):
                 value=str(index)
             ))
     
-        super().__init__(placeholder='Select a Category', min_values=1, max_values=1, options=options)
+        super().__init__(
+            discord.ui.Select(
+                custom_id="persistent_help",
+                placeholder='Select a Category', 
+                min_values=1, 
+                max_values=1, 
+                options=options
+                )
+            )
 
-        self.categoryMap = categoryMap
-        self.helpCommand = help_command
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction, item: discord.ui.Select, match: re.Match[str], /):
+        return cls()
+    
+    async def callback(self, interaction: discord.Interaction) -> None:
+        selected_index = int(self.item.values[0])
 
-    async def callback(self, interaction: discord.Interaction):
-        selected_index = int(self.values[0])
-
-        for index, (category, command) in enumerate(self.categoryMap.items()):
+        for index, (category, command) in enumerate(categoryMap.items()):
             if index == selected_index:
-                await interaction.response.send_message(embed= self.helpCommand.getPageEmbed(index+1), ephemeral=True)
+                await interaction.response.send_message(embed=_get_pageEmbed(index+1), ephemeral=True)
 
 class HelpView(discord.ui.View):
-    def __init__(self, help_command, categoryMap):
+    def __init__(self):
         super().__init__(timeout=None)
 
-        self.help_command = help_command
-        self.categoryMap = categoryMap
-        self.currentPage = 0
-        self.add_item(HelpSelect(self.help_command, self.categoryMap, self.currentPage))
+        self.add_item(HelpSelect())
 
 class Help(commands.Cog, name="🔎 Help"):
     def __init__(self, bot):
@@ -43,24 +92,17 @@ class Help(commands.Cog, name="🔎 Help"):
         self.bot = bot
         self.bot.remove_command('help')
         self.color = 0x3498db
-        self.pages = []
+        self.messages = {}
+        
+        try:
+            self.messages = data._load_json("help_messages.json")
+        except Exception as e:
+            pass
 
-    def makeMap(self):
-        categoryMap = {}
-        for command in self.bot.commands:
-            if command.cog_name not in categoryMap:
-                categoryMap[command.cog_name] = []
-            categoryMap[command.cog_name].append(command)
-
-        sortedMap = dict(sorted(categoryMap.items()))
-        dictMap = {key: sorted(value, key=lambda cmd: cmd.name.lower()) for key, value in sortedMap.items()} 
-        return dictMap
-    
-    def getPageEmbed(self, page : int):
-        return self.pages[page]
     
     @commands.command(name='help', help='Help menu for all commands', usage="!volp help (command name)")
     async def help(self, ctx, commandName : Optional[str] = None):
+        print(f"Starting help with these entries:\n{categoryMap}\n{pages}")
         if commandName:
             command = self.bot.get_command(commandName.lower())
             if command:
@@ -75,30 +117,13 @@ class Help(commands.Cog, name="🔎 Help"):
             else:
                 await ctx.send(f'No command found with the name "{commandName}"')
             return
-        
-        self.pages = []
-        categoryMap = self.makeMap()
-        self.pages.append(embeding(
-            os=self.os, 
-            title="Command Categories", 
-            description="Select a category to view its commands", 
-            color=self.color,
-            fields=[(key, f"Amount of Commands => {len(val)}") for key, val in categoryMap.items()]
-            ))
 
-        for category, commands in categoryMap.items():
-            embed = embeding(
-                os=self.os,
-                title = f"{category or 'Uncategorized'} Commands",
-                color = self.color,
-                fields= [(cmd.name, cmd.help) for cmd in commands]
-            )
-            self.pages.append(embed)
+        view = HelpView()
+        embed = _get_pageEmbed(0)
+        msg = await ctx.send(embed=embed, view=view)
+        self.messages["Discord"][msg.id] = {"msg": {"channel_id": msg.channel.id, "message_id": msg.id}}
 
-        print(self.pages)
-        view = HelpView(self, categoryMap)
-        embed = self.getPageEmbed(0)
-        await ctx.send(embed=embed, view=view)
+        data._dump_json("help_messages.json", self.messages)
 
 async def setup(bot):
-    await bot.add_cog(Help(bot))
+    await bot.add_cog(Help(bot)) 

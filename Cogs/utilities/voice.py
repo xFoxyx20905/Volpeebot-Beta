@@ -5,6 +5,8 @@ from discord.errors import Forbidden
 from discord.ui import Button, View, Modal, Select
 from typing import Awaitable, Callable
 
+import shared.utilities.jsondata as data
+
 class VcView(View):
     def __init__(self, cog, ctx, ownership, timeout = 180):
         super().__init__(timeout=timeout)
@@ -196,6 +198,13 @@ class Voice(commands.Cog, name="🔊 Voice Channel"):
         self.active_messages = {}
         self.ownership = {}
 
+        try:
+            self.data = data._load_json("voice_channels.json")
+            self.channelList = self.data["Discord"]["ChannelList"]
+            self.ownership = self.data["Discord"]["Ownership"]
+        except Exception as e:
+            pass
+
     async def cleanUp(self, ctx, interaction):
         try:
             await ctx.delete()
@@ -209,6 +218,8 @@ class Voice(commands.Cog, name="🔊 Voice Channel"):
     @commands.Cog.listener()
     async def on_voice_state_update(self, member: discord.Member, before: discord.VoiceState, after: discord.VoiceState):
         channelName = f"{member.display_name}'s Room"
+
+        loadedData = self.data.get("Discord")
         
         overwrite = discord.PermissionOverwrite()
         overwrite.connect = True
@@ -222,10 +233,22 @@ class Voice(commands.Cog, name="🔊 Voice Channel"):
                 self.channelList.append(tempChannel.id)
                 self.ownership[tempChannel.id] = member.id
 
+                loadedData["Ownership"] = self.ownership
+                loadedData["ChannelList"] = self.channelList
+
+                data._dump_json("voice_channels.json", self.data)
+
         if before.channel:
             if before.channel.id in self.channelList:
                 if len(before.channel.members) == 0:
+                    self.channelList.remove(before.channel.id)
+                    self.ownership.pop(str(before.channel.id))
                     await before.channel.delete()
+                    
+                    loadedData["Ownership"] = self.ownership
+                    loadedData["ChannelList"] = self.channelList
+    
+                    data._dump_json("voice_channels.json", self.data)
 
     @commands.command(name='vc', help="starts a discord interaction for vc commands", usage="/f vc")
     async def vc(self, ctx):
