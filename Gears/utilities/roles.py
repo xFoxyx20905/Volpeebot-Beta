@@ -15,8 +15,8 @@ class Roles(commands.Gear, name="⚜️ Role operations"):
 
         try:
             self.data = data._load_json("role_messages.json")
-            self.autoroles = self.data["Stoat"]["Autoroles"]
-            self.role_messages = self.data["Stoat"]["Reactroles"]
+            self.autoroles = self.data.get("Stoat").get("Autoroles")
+            self.role_messages = self.data.get("Stoat").get("Reactroles")
         except Exception as e:
             pass
 
@@ -74,7 +74,7 @@ class Roles(commands.Gear, name="⚜️ Role operations"):
                     restrict_reactions=True, # only these emoji can be added
                 )
             )
-            self.role_messages["Reactroles"][rolemsg.id] = {"msg": {"channel_id": rolemsg.channel_id, "message_id": rolemsg.id}, "roles": progress["collected"]}
+            self.role_messages[rolemsg.id] = {"msg": {"channel_id": rolemsg.channel_id, "message_id": rolemsg.id}, "roles": progress["collected"]}
 
             data._dump_json("role_messages.json", self.data)
             

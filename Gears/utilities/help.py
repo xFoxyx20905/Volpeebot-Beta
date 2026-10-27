@@ -20,7 +20,6 @@ class Help(commands.Gear, name="🔎 Help"):
         try:
             self.data = data._load_json("help_messages.json")
             self.messages = self.data.get("Stoat")
-            print(self.messages)
         except Exception as e:
             pass
 
