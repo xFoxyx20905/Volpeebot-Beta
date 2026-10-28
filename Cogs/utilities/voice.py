@@ -242,7 +242,7 @@ class Voice(commands.Cog, name="🔊 Voice Channel"):
             if before.channel.id in self.channelList:
                 if len(before.channel.members) == 0:
                     self.channelList.remove(before.channel.id)
-                    self.ownership.pop(str(before.channel.id))
+                    self.ownership.pop(before.channel.id)
                     await before.channel.delete()
                     
                     loadedData["Ownership"] = self.ownership
