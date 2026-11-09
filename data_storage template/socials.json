@@ -1,0 +1,34 @@
+{
+    "youtube": {
+        "text_channels": {
+            "discord": [],
+            "stoat": []
+        },
+        "channels": {
+            "Channel 1": {
+                "url": "channel url here",
+                "thumbnail_url": "thumbnail url here"
+            }
+        }
+    },
+    "twitch": {
+        "text_channels": {
+            "discord": [],
+            "stoat": []
+        },
+        "watchlist": [
+            "streamer here"
+        ]
+    },
+    "bluesky": {
+        "text_channels": {
+            "discord": [],
+            "stoat": []
+        },
+        "tracklist": {
+            "Account 1": {
+                "did": "your did here"
+            }
+        }
+    }
+}
