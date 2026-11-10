@@ -15,14 +15,14 @@ class youtubeNotifications(commands.Cog, name="Youtube"):
         self.ping = False 
         self.videos = {}
         
-        try:
-            self.data = jd._load_json("socials.json")
+        """try:
+            #self.data = jd._load_json("socials.json")
             self.watchlist = self.data["youtube"].get("channels")
             self.channelIDs = self.data["youtube"].get("text_channels").get("discord")
             self.roleIds = self.data["youtube"].get("notification_roles").get("discord")
         except Exception as e:
             print(e)
-            return
+            return"""
 
     @commands.command(name="youtube", help="Set Channels where notification should be send", usage="!volp youtube [add/list/remove] [channel/role] [name]")
     async def youtubesetting(self, ctx, action, itemtype: Optional[str] = None, item: Optional[str] = None):
@@ -97,11 +97,11 @@ class youtubeNotifications(commands.Cog, name="Youtube"):
             self.checkYoutube.start()
             self.ping = True
         
-    @commands.Cog.listener()
+    """@commands.Cog.listener()
     async def on_ready(self):
         if self.channelIDs and not self.ping:
             self.checkYoutube.start()
-            self.ping = True
+            self.ping = True"""
 
     @tasks.loop(seconds=120)
     async def checkYoutube(self):
@@ -134,4 +134,5 @@ class youtubeNotifications(commands.Cog, name="Youtube"):
                 self.videos[channelName] = videoIDs
 
 async def setup(bot):
-    await bot.add_cog(youtubeNotifications(bot))
+    pass
+    #await bot.add_cog(youtubeNotifications(bot))
