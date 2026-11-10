@@ -4,6 +4,7 @@ import os
 import scrapetube
 from discord.ext import commands, tasks
 from datetime import datetime
+from typing import Optional
 
 import shared.utilities.jsondata as jd
 
@@ -24,51 +25,71 @@ class youtubeNotifications(commands.Cog, name="Youtube"):
             return
 
     @commands.command(name="youtube", help="Set Channels where notification should be send", usage="!volp youtube [add/list/remove] [channel/role] [name]")
-    async def youtubesetting(self, ctx, action, itemtype, item):
+    async def youtubesetting(self, ctx, action, itemtype: Optional[str] = None, item: Optional[str] = None):
 
-        pendingData = self.channelIDs
+        channelList = await ctx.guild.fetch_channels()
+        roleList = await ctx.guild.fetch_roles()
 
-        channelList = []
-        for channel in ctx.guild.channels:
-            channelList.append(ctx.guild.get_channel(f"{channel}"))
-
-        roleList = []
-        for role in ctx.guild.roles:
-            roleList.append(ctx.guild.get_role(f"{role}"))
-        
-        sanitizedType = itemtype.replace(" ", "")
-        sanitizedItem = item.strip(" ").strip("<").strip("#").strip(">")
-
-        print(sanitizedType)
-        print(sanitizedItem)
         if action == "add":
-            self.channelIDs.append(sanitizedItem) # Continue finding out how to make channel/role add type
-            #self.roleIds.append(sanitizedItem if sanitizedType == "role" else "")
-            pendingData = self.channelIDs
-            jd._dump_json("socials.json", self.data)
+            sanitizedType = itemtype.replace("⁠", "")
+            sanitizedItem = item.strip(" ").strip("<").strip("#").strip("@").strip("&").strip(">")
+            temp = False
+            if sanitizedType == "channel":
+                for channel in channelList:
+                    if str(sanitizedItem) == str(channel.id):
+                            temp = True
+                            self.channelIDs.append(sanitizedItem)
 
-        elif action == "list":
+                            jd._dump_json("socials.json", self.data)
+                else:
+                    if not temp:
+                        await ctx.channel.send("Invalid Channel, maybe you made a typo or tried to add a Role?")
+
+            elif sanitizedType == "role":
+                for role in roleList:
+                    if str(sanitizedItem) == str(role.id):
+                        temp = True
+                        self.roleIds.append(sanitizedItem)
+
+                        jd._dump_json("socials.json", self.data)
+                else:
+                    if not temp:
+                        await ctx.channel.send("Invalid Role, maybe you made a typo or tried to add a Channel?")
+
+            else:
+                await ctx.channel.send("No type found, please make sure to clarify if you are trying to add a channel or role")
+        
+        if action == "list":
+            channelNames = ""
+            roleNames = ""
+
             for channel in channelList:
-                if channel.id in self.channelIDs:
+                if str(channel.id) in self.channelIDs:
 
-                    nameList += "\n" + f"**{channel.name}**"
+                    channelNames += "\n" + f"- **{channel.name}**"
 
-            for channel in channelList:
-                if channel.id in self.channelIDs:
+            for role in roleList:
+                if str(role.id) in self.roleIds:
 
-                    roleNames += "\n" + f"**{channel.name}**"
+                    roleNames += "\n" + f"- **{role.name}**"
 
             await ctx.channel.send(
-                f"""Current List of Youtube notification channels:\n{nameList}\n
-                Current List of Youtube notification roles:\n{roleNames}"""
+                f"""Current List of Youtube notification channels:{channelNames}\n\nCurrent List of Youtube notification roles:{roleNames}"""
             )
 
         elif action == "remove":
-            self.channelIDs.append(sanitizedItem if sanitizedType == "channel" else "")
-            self.roleIds.append(sanitizedItem if sanitizedType == "role" else "")
-            pendingData = self.channelIDs
-            jd._dump_json("socials.json", self.data)
+            sanitizedType = itemtype.replace("⁠", "")
+            sanitizedItem = item.strip(" ").strip("<").strip("#").strip("@").strip("&").strip(">")
 
+            if sanitizedType == "channel": 
+                self.channelIDs.remove(sanitizedItem)
+                jd._dump_json("socials.json", self.data)
+            elif sanitizedType == "role":
+                self.roleIds.remove(sanitizedItem)
+                jd._dump_json("socials.json", self.data)
+            else:
+                await ctx.channel.send("Channel / Role not found in List.")
+            
         else:
             return
 
