@@ -49,7 +49,8 @@ def getUsers(loginNames):
         "login": loginNames
     }
     headers = {
-        "Authorization": f"Bearer {ttv_access_token}"
+        "Authorization": f"Bearer {ttv_access_token}",
+        'Client-Id': ttv_client_id
     }
 
     response = requests.get('https://api.twitch.tv/helix/users', params=params, headers=headers)
