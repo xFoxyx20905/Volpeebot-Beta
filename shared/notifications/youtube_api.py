@@ -1,21 +1,29 @@
-import scrapetube
+import yt_dlp
 
-def getVideos(loop, watchlist, old_videos):
-    new_videos = []
+def getVideos(loop, watchlist, channelName):
+    videoIds = []
 
-    for channelName in watchlist:
-        videos = scrapetube.get_channel(channel_url=watchlist[channelName]["url"], limit=5)
-        videoIds = [video["videoId"] for video in videos]
+    ydl_opts = {
+        "extract_flat": True,
+        "playlistend": 5,
+        "quiet": True,
+        "skip_download": True
+    }
+    
+    try:
+        url = f"{watchlist[channelName]["url"]}/videos"
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+            for entry in info["entries"]:
+                videoIds.append(entry["id"])
         
         if loop.current_loop == 0:
-            old_videos[channelName] = videoIds
-            new_videos.append((channelName, "Empty"))
-            return new_videos, videoIds
+            videoIds = []
+        
+        return videoIds
 
-        for videoID in videoIds:
-            if videoID not in old_videos[channelName]:
-                url = f"https://youtu.be/{videoID}"
+    except Exception as e:
+        print(e)
+        pass
 
-                new_videos.append((channelName, url))
-
-    return new_videos, videoIds
+    return videoIds

@@ -1,5 +1,8 @@
 discord.py[voice]==2.7.1
 stoat.py==1.2.1
 python-dotenv==1.2.4
+atproto==0.0.73
 colorama==0.4.6
-scrapetube==2.6.0
+yt-dlp==2026.10.26
+requests==2.34.2
+numpy==2.5.4

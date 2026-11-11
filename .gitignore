@@ -1,6 +1,7 @@
 .env
 venv/
 __pycache__/
+Archive/
 TODO.txt
 data_storage/
 Playground.py

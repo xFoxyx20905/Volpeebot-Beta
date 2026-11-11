@@ -9,7 +9,7 @@ import json
 import discord
 from discord.ext import commands, tasks
 
-import shared.utilities.twitch_Auth as twitchAPI
+import shared.notifications.twitch_api as twitchAPI
 import shared.notifications.bluesky_api as bskyAPI
 import shared.notifications.youtube_api as ytAPI
 import shared.utilities.jsondata as jd
@@ -37,6 +37,10 @@ class NotificationsListeners(commands.Cog):
 
             # Youtube data
             self.youtube_Watchlist = self.data["youtube"].get("channels")
+            for channelName in self.youtube_Watchlist:
+                self.ytVideos[channelName] = self.youtube_Watchlist[channelName]["storage"]
+
+            print(self.ytVideos)
 
             # Bluesky data
             self.bluesky_Watchlist = self.data["bluesky"].get("tracklist")
@@ -45,12 +49,12 @@ class NotificationsListeners(commands.Cog):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        twitchAPI.getAccessToken()
-        self.bskyClient = bskyAPI.getClientLogin()
-
-        self.checkBluesky.start()
-        self.checkTwitch.start()
-        #self.checkYoutube.start()
+        #twitchAPI.getAccessToken()
+        #self.bskyClient = bskyAPI.getClientLogin()
+#
+        #self.checkBluesky.start()
+        #self.checkTwitch.start()
+        self.checkYoutube.start()
         pass
 
     @tasks.loop(seconds=120)
@@ -73,13 +77,13 @@ class NotificationsListeners(commands.Cog):
             
             for uri, author, post_type in feed_data:
                 if (uri, author, post_type) not in self.bskyPosts[handle]:
-                    url = f"https://bsky.app/profile/{author}/post/{uri.split('/')[:-1]}"
+                    url = f"https://bsky.app/profile/{author}/post/{uri.split('/')[-1]}"
                     message = (
                         f"{pings}\n"
                         f"New {'Repost' if post_type == 'repost' else 'Post'} on Bluesky\n"
                         f"Go check out what **{handle}** is up to\n"
                         f"{url}"
-                    )
+                    ) 
                     await channel.send(message)
 
             self.bskyPosts[handle] = feed_data
@@ -139,19 +143,30 @@ class NotificationsListeners(commands.Cog):
                     {channelId}
                 """)
 
-        info, videoIds = ytAPI.getVideos(self.checkYoutube, self.youtube_Watchlist, self.ytVideos)
-        print(info)
-        pings = " ".join(f"<@&{role}" for role in roleIds)
-        message = (
-            f"{pings}\n\nNew video up on **{info[0]}**\n"
-            f"Go check it out!\n **{info[1]}**"
-        )
+        
+        pings = " ".join(f"<@&{role}>" for role in roleIds)
 
-        print(f"<@{role}>\n\n" for role in roleIds + f"New video up on **{info[0]}**\nGo check it out!\n **{info[1]}**")
-        await channel.send(message)
+        for channelName in self.youtube_Watchlist:
+            videoIds = ytAPI.getVideos(self.checkYoutube, self.youtube_Watchlist, channelName)
 
-        self.ytVideos[info[0]] = videoIds
+            for videoId in videoIds:
+                if videoId not in self.ytVideos[channelName]:
+                    self.ytVideos[channelName].append(videoId)
 
+                    url = f"https://youtu.be/{videoId}"
+
+                    message = (
+                        f"{pings}\n\nNew video up on **{channelName}**\n"
+                        f"Go check it out!\n **{url}**"
+                    )
+
+                    await channel.send(message)
+                else:
+                    pass
+
+            self.youtube_Watchlist[channelName]["storage"] = self.ytVideos[channelName]
+
+        jd._dump_json("socials.json", self.data)
 
 async def setup(bot):
     await bot.add_cog(NotificationsListeners(bot)) 
