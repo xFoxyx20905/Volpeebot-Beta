@@ -70,7 +70,7 @@ class WelcomeView(discord.ui.View):
 
         self.add_item(WelcomeSelect(channels))
 
-class Welcome_Msg(commands.Cog):
+class Welcome_Msg(commands.Cog, name="👋 Welcome System"):
     def __init__(self, bot):
         super().__init__()
 
