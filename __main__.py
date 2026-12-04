@@ -13,7 +13,7 @@ logging.basicConfig(level=logging.INFO)
 
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "noToken!")
 STOAT_TOKEN = os.getenv("STOAT_TOKEN", "noToken!")
-PREFIX = os.getenv("COMMAND_PREFIX", "!volp ").strip() + " "
+PREFIX = os.getenv("COMMAND_PREFIX", "!volp").strip() + " "
 
 discord_bot = DiscordBot(command_prefix=PREFIX, intents=discord.Intents.all(), help_command=None)
 stoat_bot = StoatBot(command_prefix=PREFIX, token=STOAT_TOKEN)

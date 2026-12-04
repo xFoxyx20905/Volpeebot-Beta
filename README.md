@@ -1,25 +1,31 @@
-<div align="center">
-<h1>
-    VolpeeBot (Stoat / Discord)
-</h1>
-Programmed in python using discord.py and stoat.py<br/>
-Feature List:<br/>
-<br/>
+# VolpeeBot
+(A project by FoxyVolpino)
 
-| Feature                                   | Stoat                | Discord | Notes                                            |
-|-------------------------------------------|----------------------|---------|--------------------------------------------------|
-| Help Menu                                 | ✅                   | ✅      | Stoat's api is limited in ui navigational things but the feel between the two will be similar |
-| Voice Chat manager                        | ❌                   | ✅      | For now this remains a feature only available to discord due to API limitations on stoat's side |
-| React Roles                               | ✅                   | ⭕      | Discord offers built in methods that makes this feature feel unnesscary, unless there is a demand then ill happily add it |
-| Auto Roles                                | ✅                   | ⭕      | Discord offers built in methods that makes this feature feel unnesscary, unless there is a demand then ill happily add it |
-| Nofications system for content creators   | ⭕                   | ✅      | Feature WiP |
+## What is VolpeeBot?
+VolpeeBot is a passion project i decided to tackle way back in 2023 to learn more about python and how to navigate through documentations.
+I just kinda decided it would be so cool to make own Discord bot since I never had the money to pay for premium bots and had difficulties with the free bots.
 
-</div>
-<br/>
+At some point I gave up on the project because I lacked the Vision for what the bot was even suppose to do and overwhelmed myself to much.
+In 2025 I attempted this whole Spiel again only to get too busy with my job  at that time and again abandoning the project.
 
-<h5>AI-Notice</h4>
-During devolpment AI was used. None of the provided code was vibe-coded and nothing was copy/pasted from a AI chatbot. AI was only and ONLY used for the following:
+Now in 2026 after i quit that toxic Job and having a lot of time to myself and my interest in IT topics, wanting to have privacy focues and open sourced things I went back one final time with a clear path in mind. **PRIVACY!**
 
-- Gather more in depth information of the stoat.py api documentation
-- Troubleshoot stoat.py api errors that i wasnt able to find online
-- small pointers on proper structurization of some commands / gears / etc.
+## Core functions!
+- Administartion tools such as backup and restores in case of grieves.
+- ID or Face scan using ONLY confirmed secure and open sourced libraries WITHOUT storing the contents ANYWHERE
+- Ticket system that can always be overviewed on the official website
+- Embed builder
+- Ability to use it on Discord alternatives (mainly stoat but others like root and matrix are in consideration) with a simple switch of a toggle on the website
+- and much more...
+
+### Why use VolpeeBot?
+I would very much appriciate it if you'd use my Bot however I can't hold it against you if you dont because its totally fine
+
+### Want to contribute?
+VolpeeBot is and will forever remain a free & open-source project that everyone can contribute with features they wanna see. 
+I will not tolerate any vibe code and if you want to know more about how to involve AI in this please see section 3 in the **AI usage disclosure** down below
+
+### Also see
+[AI usage disclosure](Docs/ai_disclosure.md)</br>
+[Roadmap](Docs/roadmap.md)</br>
+[Features](Docs/features&platform_support.md)
