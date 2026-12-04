@@ -40,8 +40,6 @@ class NotificationsListeners(commands.Cog):
             for channelName in self.youtube_Watchlist:
                 self.ytVideos[channelName] = self.youtube_Watchlist[channelName]["storage"]
 
-            print(self.ytVideos)
-
             # Bluesky data
             self.bluesky_Watchlist = self.data["bluesky"].get("tracklist")
         except Exception as e:
@@ -49,11 +47,12 @@ class NotificationsListeners(commands.Cog):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        #twitchAPI.getAccessToken()
-        #self.bskyClient = bskyAPI.getClientLogin()
-#
-        #self.checkBluesky.start()
-        #self.checkTwitch.start()
+        """ Remaining deactivated for now """
+        twitchAPI.getAccessToken()
+        
+        self.bskyClient = bskyAPI.getClientLogin()
+        self.checkBluesky.start()
+        self.checkTwitch.start()
         self.checkYoutube.start()
         pass
 

@@ -1,6 +1,7 @@
 import discord
 
 from discord.ext import commands
+from discord.ext.commands import has_permissions, CheckFailure
 from discord.errors import Forbidden
 
 from typing import Optional
@@ -101,8 +102,8 @@ class Help(commands.Cog, name="🔎 Help"):
 
     
     @commands.command(name='help', help='Help menu for all commands', usage="!volp help (command name)")
+    @has_permissions(manage_guild=True)
     async def help(self, ctx, commandName : Optional[str] = None):
-        print(f"Starting help with these entries:\n{categoryMap}\n{pages}")
         if commandName:
             command = self.bot.get_command(commandName.lower())
             if command:
@@ -124,6 +125,13 @@ class Help(commands.Cog, name="🔎 Help"):
         self.messages["Discord"][msg.id] = {"msg": {"channel_id": msg.channel.id, "message_id": msg.id}}
 
         data._dump_json("help_messages.json", self.messages)
+
+    @help.error
+    async def help_error(self, ctx, error):
+        if isinstance(error, CheckFailure):
+            await ctx.reply("Looks like you don't have permission to use this command")
+        else:
+            print(error)
 
 async def setup(bot):
     await bot.add_cog(Help(bot)) 

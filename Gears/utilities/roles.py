@@ -14,7 +14,7 @@ class Roles(commands.Gear, name="⚜️ Role operations"):
         self.rolesList = [] # dictionaries with all server roles
 
         try:
-            self.data = data._load_json("role_messages.json")
+            self.data = data._load_json("selections.json")
             self.autoroles = self.data.get("Stoat").get("Autoroles")
             self.role_messages = self.data.get("Stoat").get("Reactroles")
         except Exception as e:
@@ -76,7 +76,7 @@ class Roles(commands.Gear, name="⚜️ Role operations"):
             )
             self.role_messages[rolemsg.id] = {"msg": {"channel_id": rolemsg.channel_id, "message_id": rolemsg.id}, "roles": progress["collected"]}
 
-            data._dump_json("role_messages.json", self.data)
+            data._dump_json("selections.json", self.data)
             
             await progress["msg"].delete()
             self.setup_messages.pop(event.message_id, None)
@@ -165,7 +165,7 @@ class Roles(commands.Gear, name="⚜️ Role operations"):
             self.autoroles.append(sanitizedRole)
             
             loadedData["Autoroles"] = self.autoroles
-            data._dump_json("role_messages.json", self.data)
+            data._dump_json("selections.json", self.data)
         elif action == "list":
             for role in rolesList:
                 if role.id in self.autoroles:
@@ -180,7 +180,7 @@ class Roles(commands.Gear, name="⚜️ Role operations"):
             self.autoroles.remove(sanitizedRole)
 
             loadedData["Autoroles"] = self.autoroles
-            data._dump_json("role_messages.json", self.data)
+            data._dump_json("selections.json", self.data)
         else:
             return
 

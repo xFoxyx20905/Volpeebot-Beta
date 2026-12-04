@@ -2,6 +2,7 @@ from typing import Optional
 
 import discord
 from discord.ext import commands
+from discord.ext.commands import has_permissions, CheckFailure
 
 import shared.utilities.jsondata as jd
 
@@ -18,7 +19,8 @@ class NotificationsCommands(commands.Cog, name="🔔 Notifications"):
         except Exception as e:
             return
 
-    @commands.command(name="notification", help="Set Channels where notification should be send", usage="!volp notification [paltform] [add/list/remove] [channel/role] [name]")
+    @commands.command(name="notification", pass_context=True, help="Set Channels where notification should be send", usage="!volp notification [paltform] [add/list/remove] [channel/role] [name]")
+    @has_permissions(manage_guild=True)
     async def setting(self, ctx, action, platform: Optional[str] = None, itemtype: Optional[str] = None, item: Optional[str] = None):
         valid_platforms = ["twitch", "youtube", "bluesky"]
         valid_actions = ["add", "list", "remove"]
@@ -104,6 +106,11 @@ class NotificationsCommands(commands.Cog, name="🔔 Notifications"):
                 )
         else:
             await ctx.channel.send(f"Invalid Action! Use add, list or remove")
+
+    @setting.error
+    async def setting_error(self, ctx, error):
+        if isinstance(error, CheckFailure):
+            await ctx.reply("Looks like you don't have permission to use this command")
 
 async def setup(bot):
     await bot.add_cog(NotificationsCommands(bot)) 
